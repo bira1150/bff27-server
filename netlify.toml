@@ -1,0 +1,22 @@
+[build]
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Supaya game bisa panggil https://nama-situs.netlify.app/order dst,
+# tanpa menulis /.netlify/functions/api di dalam game.
+[[redirects]]
+  from = "/order"
+  to = "/.netlify/functions/api/order"
+  status = 200
+
+[[redirects]]
+  from = "/harga"
+  to = "/.netlify/functions/api/harga"
+  status = 200
+
+[[redirects]]
+  from = "/webhook"
+  to = "/.netlify/functions/api/webhook"
+  status = 200

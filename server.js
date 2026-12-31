@@ -15,7 +15,10 @@ function harga(sekarang, rahasia) {
   return { harga: acak % 2 ? 3000 : 2500, normal: NORMAL, promo: true, sampai: '18.00' };
 }
 
-function buatApp({ projectId, dbUrl, akun, hargaSecret, gateway, ambil = fetch, jam = Date.now }) {
+// buatLayani: logika HTTP murni (req/res), dipakai oleh buatApp (server biasa)
+// maupun oleh netlify/functions/api.js (tanpa server TCP). Jangan diubah terpisah
+// dari buatApp, supaya keduanya selalu berperilaku sama.
+function buatLayani({ projectId, dbUrl, akun, hargaSecret, gateway, ambil = fetch, jam = Date.now }) {
   let sertifikat = null, sertifikatSampai = 0, akses = null, aksesSampai = 0;
   const pesanan = new Map(); // uid -> QRIS yang masih berlaku, supaya tidak dibuat berulang
 
@@ -126,6 +129,11 @@ function buatApp({ projectId, dbUrl, akun, hargaSecret, gateway, ambil = fetch, 
     kirim(404, { galat: 'tidak ada' });
   }
 
+  return layani;
+}
+
+function buatApp(opsi) {
+  const layani = buatLayani(opsi);
   return http.createServer((req, res) => layani(req, res).catch((e) => {
     console.error(e.message);
     if (!res.headersSent) res.writeHead(500, { 'Access-Control-Allow-Origin': '*' });
@@ -133,7 +141,7 @@ function buatApp({ projectId, dbUrl, akun, hargaSecret, gateway, ambil = fetch, 
   }));
 }
 
-module.exports = { buatApp, harga };
+module.exports = { buatApp, buatLayani, harga };
 
 if (require.main === module) {
   const wajib = (n) => { if (!process.env[n]) { console.error('Variabel ' + n + ' belum diisi'); process.exit(1); } return process.env[n]; };
