@@ -140,7 +140,7 @@ if (require.main === module) {
   buatApp({
     projectId: wajib('FIREBASE_PROJECT_ID'),
     dbUrl: wajib('FIREBASE_DB_URL'),
-    akun: JSON.parse(fs.readFileSync(wajib('GOOGLE_SERVICE_ACCOUNT'), 'utf8')),
+    akun: (() => { const v = wajib('GOOGLE_SERVICE_ACCOUNT'); try { return JSON.parse(v); } catch { return JSON.parse(fs.readFileSync(v, 'utf8')); } })(),
     hargaSecret: wajib('HARGA_SECRET'),
     gateway: require('./gateway').buatGateway(process.env),
   }).listen(process.env.PORT || 3000, () => console.log('Server BFF27 jalan'));
